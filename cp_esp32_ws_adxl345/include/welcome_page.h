@@ -30,6 +30,11 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
       --axis-z: #1e90ff;
     }
 
+    html {
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -41,6 +46,7 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
       background-color: var(--bg-dark);
       color: var(--text-main);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -133,12 +139,17 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
     .status-badge {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.4rem;
       padding: 0.35rem 0.7rem;
       border-radius: 20px;
       font-size: 0.75rem;
       font-weight: 600;
-      transition: all 0.3s ease;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-muted);
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
     }
     .status-badge.ws-connected {
       background: rgba(16, 185, 129, 0.12);
@@ -213,6 +224,7 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.06);
       overflow: hidden;
+      contain: layout paint;
     }
 
     /* Floating 3D Board Surface */
@@ -221,6 +233,7 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
       height: 120px;
       position: relative;
       transform-style: preserve-3d;
+      will-change: transform;
       transition: transform 0.05s ease-out;
     }
 
@@ -321,6 +334,7 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
       border-radius: 16px;
       filter: blur(14px);
       transform: translateY(65px) rotateX(90deg);
+      will-change: transform;
       transition: transform 0.05s ease-out;
       pointer-events: none;
     }
@@ -591,8 +605,8 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
           <svg style="width:18px;height:18px;fill:var(--primary)" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
           Floating 3D Plane
         </div>
-        <div class="status-badge" id="adxl-badge" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--text-muted)">
-          <span id="adxl-status-text">I2C: Scanning...</span>
+        <div class="status-badge" id="adxl-badge">
+          <span id="adxl-status-text">ADXL345: Live</span>
         </div>
       </div>
 
@@ -672,7 +686,7 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
       <div class="control-row">
         <div class="control-label">
           <span class="control-title">Blue Status LED (GPIO 8)</span>
-          <span class="control-desc" id="led-desc">Toggle GPIO 8 Blue LED</span>
+          <span class="control-desc" id="led-desc">GPIO 8 LED &bull; OFF</span>
         </div>
         <label class="switch">
           <input type="checkbox" id="led-toggle" onchange="toggleLED(this.checked)">
@@ -683,9 +697,9 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
       <div class="control-row">
         <div class="control-label">
           <span class="control-title">User Button (GPIO 1)</span>
-          <span class="control-desc" id="btn-desc">Button GPIO 1: Released</span>
+          <span class="control-desc" id="btn-desc">GPIO 1 Button &bull; Released</span>
         </div>
-        <div class="status-badge" id="btn-badge" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--text-muted);">
+        <div class="status-badge" id="btn-badge">
           <span class="pulse-dot" id="btn-dot" style="background-color: var(--text-muted);"></span>
           <span id="btn-status-text">RELEASED</span>
         </div>
@@ -726,18 +740,18 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
       const btnDesc = document.getElementById('btn-desc');
       const btnDot = document.getElementById('btn-dot');
       if (!btnBadge || !btnText || !btnDesc) return;
+
+      const descText = isPressed ? 'GPIO 1 Button \u2022 Pressed' : 'GPIO 1 Button \u2022 Released';
+      const statusText = isPressed ? 'PRESSED' : 'RELEASED';
+
+      if (btnDesc.textContent !== descText) btnDesc.textContent = descText;
+      if (btnText.textContent !== statusText) btnText.textContent = statusText;
+
       if (isPressed) {
-        btnBadge.className = 'status-badge ws-connected';
-        btnText.innerText = 'PRESSED';
-        btnDesc.innerText = 'Button GPIO 1: Pressed';
+        if (btnBadge.className !== 'status-badge ws-connected') btnBadge.className = 'status-badge ws-connected';
         if (btnDot) btnDot.style.backgroundColor = 'var(--success)';
       } else {
-        btnBadge.className = 'status-badge';
-        btnBadge.style.background = 'rgba(255, 255, 255, 0.08)';
-        btnBadge.style.border = '1px solid rgba(255, 255, 255, 0.15)';
-        btnBadge.style.color = 'var(--text-muted)';
-        btnText.innerText = 'RELEASED';
-        btnDesc.innerText = 'Button GPIO 1: Released';
+        if (btnBadge.className !== 'status-badge') btnBadge.className = 'status-badge';
         if (btnDot) btnDot.style.backgroundColor = 'var(--text-muted)';
       }
     }
@@ -747,27 +761,48 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
         const d = latestAccelData;
         latestAccelData = null;
 
-
         if (d.found !== false) {
-          document.getElementById('adxl-status-text').innerText = 'ADXL345: Live';
-          document.getElementById('adxl-badge').className = 'status-badge ws-connected';
+          const adxlText = document.getElementById('adxl-status-text');
+          if (adxlText && adxlText.textContent !== 'ADXL345: Live') {
+            adxlText.textContent = 'ADXL345: Live';
+          }
+          const adxlBadge = document.getElementById('adxl-badge');
+          if (adxlBadge && adxlBadge.className !== 'status-badge ws-connected') {
+            adxlBadge.className = 'status-badge ws-connected';
+          }
 
           targetPitch = d.pitch || 0;
           targetRoll = d.roll || 0;
 
-          document.getElementById('pitch-val').innerText = (d.pitch || 0).toFixed(1) + '°';
-          document.getElementById('roll-val').innerText = (d.roll || 0).toFixed(1) + '°';
+          const pStr = (d.pitch || 0).toFixed(1) + '°';
+          const rStr = (d.roll || 0).toFixed(1) + '°';
+          const pitchEl = document.getElementById('pitch-val');
+          const rollEl = document.getElementById('roll-val');
+          if (pitchEl && pitchEl.textContent !== pStr) pitchEl.textContent = pStr;
+          if (rollEl && rollEl.textContent !== rStr) rollEl.textContent = rStr;
 
-          document.getElementById('ax-val').innerText = (d.ax || 0).toFixed(2) + 'g';
-          document.getElementById('ay-val').innerText = (d.ay || 0).toFixed(2) + 'g';
-          document.getElementById('az-val').innerText = (d.az || 0).toFixed(2) + 'g';
+          const axStr = (d.ax || 0).toFixed(2) + 'g';
+          const ayStr = (d.ay || 0).toFixed(2) + 'g';
+          const azStr = (d.az || 0).toFixed(2) + 'g';
+          const axEl = document.getElementById('ax-val');
+          const ayEl = document.getElementById('ay-val');
+          const azEl = document.getElementById('az-val');
+          if (axEl && axEl.textContent !== axStr) axEl.textContent = axStr;
+          if (ayEl && ayEl.textContent !== ayStr) ayEl.textContent = ayStr;
+          if (azEl && azEl.textContent !== azStr) azEl.textContent = azStr;
 
           updateGauge('ax-bar', d.ax || 0);
           updateGauge('ay-bar', d.ay || 0);
           updateGauge('az-bar', d.az || 0);
         } else {
-          document.getElementById('adxl-status-text').innerText = 'ADXL345: Disconnected';
-          document.getElementById('adxl-badge').className = 'status-badge ws-disconnected';
+          const adxlText = document.getElementById('adxl-status-text');
+          if (adxlText && adxlText.textContent !== 'ADXL345: Offline') {
+            adxlText.textContent = 'ADXL345: Offline';
+          }
+          const adxlBadge = document.getElementById('adxl-badge');
+          if (adxlBadge && adxlBadge.className !== 'status-badge ws-disconnected') {
+            adxlBadge.className = 'status-badge ws-disconnected';
+          }
         }
       }
 
@@ -779,11 +814,11 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
       const shadow = document.getElementById('plane-shadow');
 
       if (plane) {
-        plane.style.transform = `rotateX(${currentPitch}deg) rotateY(${currentRoll}deg)`;
+        plane.style.transform = `rotateX(${currentPitch.toFixed(2)}deg) rotateY(${currentRoll.toFixed(2)}deg)`;
       }
 
       if (shadow) {
-        shadow.style.transform = `translateY(65px) rotateX(90deg) rotateZ(${-currentRoll * 0.5}deg) scale(${1 - Math.abs(currentPitch)/120})`;
+        shadow.style.transform = `translateY(65px) rotateX(90deg) rotateZ(${(-currentRoll * 0.5).toFixed(2)}deg) scale(${(1 - Math.abs(currentPitch)/120).toFixed(2)})`;
       }
 
       requestAnimationFrame(render3D);
@@ -805,10 +840,11 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
 
       ws.onopen = () => {
         console.log('WebSocket Connection Established');
-        document.getElementById('ws-status-text').innerText = 'WS Live';
-        document.getElementById('ws-status-badge').className = 'status-badge ws-connected';
+        const wsText = document.getElementById('ws-status-text');
+        if (wsText && wsText.textContent !== 'WS Live') wsText.textContent = 'WS Live';
+        const wsBadge = document.getElementById('ws-status-badge');
+        if (wsBadge && wsBadge.className !== 'status-badge ws-connected') wsBadge.className = 'status-badge ws-connected';
       };
-
 
       ws.onmessage = (event) => {
         try {
@@ -828,19 +864,32 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
               updateButtonUI(Boolean(data.button));
             }
             if (data.adxl_found !== undefined) {
-              const text = data.adxl_found ? 'ADXL345: Ready' : 'ADXL345: Not Found';
-              document.getElementById('adxl-status-text').innerText = text;
-              document.getElementById('adxl-badge').className = data.adxl_found ? 'status-badge ws-connected' : 'status-badge ws-disconnected';
+              const text = data.adxl_found ? 'ADXL345: Live' : 'ADXL345: Offline';
+              const adxlText = document.getElementById('adxl-status-text');
+              if (adxlText && adxlText.textContent !== text) adxlText.textContent = text;
+              const adxlBadge = document.getElementById('adxl-badge');
+              if (adxlBadge) {
+                const badgeClass = data.adxl_found ? 'status-badge ws-connected' : 'status-badge ws-disconnected';
+                if (adxlBadge.className !== badgeClass) adxlBadge.className = badgeClass;
+              }
             }
 
             if (data.led !== undefined) {
               const toggleEl = document.getElementById('led-toggle');
-              toggleEl.checked = Boolean(data.led);
-              document.getElementById('led-desc').innerText = data.led ? 'LED ON' : 'LED OFF';
+              if (toggleEl && toggleEl.checked !== Boolean(data.led)) {
+                toggleEl.checked = Boolean(data.led);
+              }
+              const ledDesc = document.getElementById('led-desc');
+              const text = data.led ? 'GPIO 8 LED \u2022 ON' : 'GPIO 8 LED \u2022 OFF';
+              if (ledDesc && ledDesc.textContent !== text) {
+                ledDesc.textContent = text;
+              }
             }
           } else if (data.type === 'pong') {
             const rtt = Math.round(performance.now() - pingStartTime);
-            document.getElementById('ping-val').innerText = rtt + ' ms';
+            const pingEl = document.getElementById('ping-val');
+            const pStr = rtt + ' ms';
+            if (pingEl && pingEl.textContent !== pStr) pingEl.textContent = pStr;
           } else if (data.type === 'zero_ack') {
             console.log('Zero calibration confirmed by ESP32');
           }
@@ -849,18 +898,16 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
         }
       };
 
-
-
-
-
       ws.onerror = (err) => {
         console.error('WebSocket error:', err);
       };
 
       ws.onclose = () => {
         console.warn('WebSocket connection closed. Reconnecting in 1s...');
-        document.getElementById('ws-status-text').innerText = 'Reconnecting...';
-        document.getElementById('ws-status-badge').className = 'status-badge ws-disconnected';
+        const wsText = document.getElementById('ws-status-text');
+        if (wsText && wsText.textContent !== 'Reconnecting...') wsText.textContent = 'Reconnecting...';
+        const wsBadge = document.getElementById('ws-status-badge');
+        if (wsBadge && wsBadge.className !== 'status-badge ws-disconnected') wsBadge.className = 'status-badge ws-disconnected';
         setTimeout(initWebSocket, 1000);
       };
     }
