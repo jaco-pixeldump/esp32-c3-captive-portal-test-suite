@@ -295,7 +295,7 @@ void handleCaptivePortal() {
 }
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(921600);
 
   pinMode(BLUE_LED_PIN, OUTPUT);
   setLedState(false);
@@ -351,16 +351,16 @@ void setup() {
   Serial.println("Captive portal HTTP (80), WebSocket (81), Adafruit ADXL345 & Button Poller started");
 }
 
-// Immediate button queue drain helper
+// Immediate button queue drain helper (Zero-blocking UART path)
 void checkButtonQueue() {
   bool queuedState;
   while (xQueueReceive(buttonQueue, &queuedState, 0) == pdTRUE) {
     buttonPressed = queuedState;
-    Serial.printf("[Button Event] GPIO %d: %s\n", BUTTON_PIN, queuedState ? "PRESSED (LOW)" : "RELEASED (HIGH)");
     broadcastButtonEvent(queuedState);
     webSocket.loop();
   }
 }
+
 
 void loop() {
   checkButtonQueue();
