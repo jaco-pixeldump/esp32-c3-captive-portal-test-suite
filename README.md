@@ -49,5 +49,7 @@ A comprehensive PlatformIO suite for the **ESP32-C3 SuperMini** featuring AP Cap
    ```
 4. Connect mobile device or PC to Wi-Fi AP:
    - **SSID**: `ESP32-cportal-websocket`
-   - **Passphrase**: `12345678`
+   - **Passphrase**: `12345678` (passpharse is hardcoded, may be different)
 5. Open browser at `http://192.168.4.1/`.
+
+

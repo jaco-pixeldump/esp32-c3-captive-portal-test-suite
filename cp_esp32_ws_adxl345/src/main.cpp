@@ -137,16 +137,19 @@ void broadcastAccelData() {
   float ax = 0, ay = 0, az = 0, pitch = 0, roll = 0;
 
   if (readADXL345(ax, ay, az, pitch, roll)) {
-    char buf[160];
+    char buf[180];
     snprintf(buf, sizeof(buf),
-      "{\"type\":\"accel\",\"ax\":%.2f,\"ay\":%.2f,\"az\":%.2f,\"pitch\":%.1f,\"roll\":%.1f,\"found\":true}",
-      ax, ay, az, pitch, roll
+      "{\"type\":\"accel\",\"ax\":%.2f,\"ay\":%.2f,\"az\":%.2f,\"pitch\":%.1f,\"roll\":%.1f,\"btn\":%s,\"found\":true}",
+      ax, ay, az, pitch, roll, buttonPressed ? "true" : "false"
     );
     webSocket.broadcastTXT(buf);
   } else {
-    webSocket.broadcastTXT("{\"type\":\"accel\",\"found\":false}");
+    char buf[80];
+    snprintf(buf, sizeof(buf), "{\"type\":\"accel\",\"btn\":%s,\"found\":false}", buttonPressed ? "true" : "false");
+    webSocket.broadcastTXT(buf);
   }
 }
+
 
 void zeroADXL345Calibration() {
   if (!adxlFound) return;
@@ -301,9 +304,9 @@ void setup() {
   IPAddress netMsk(255, 255, 255, 0);
   WiFi.softAPConfig(apIP, apIP, netMsk);
 
-  bool apOk = WiFi.softAP("ESP32-cportal-websocket", "12345678", 1, false, 4);
+  bool apOk = WiFi.softAP("ESP32-cp-ws-accel", "12345678", 1, false, 4);
   if (apOk) {
-    Serial.printf("SoftAP started: SSID = ESP32-cportal-websocket, IP = %s\n", WiFi.softAPIP().toString().c_str());
+    Serial.printf("SoftAP started: SSID = ESP32-cp-ws-accel, IP = %s\n", WiFi.softAPIP().toString().c_str());
   } else {
     Serial.println("ERROR: Failed to start SoftAP!");
   }

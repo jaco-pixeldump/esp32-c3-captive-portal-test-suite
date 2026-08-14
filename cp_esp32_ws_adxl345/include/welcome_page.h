@@ -783,7 +783,12 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
           const data = JSON.parse(event.data);
 
           if (data.type === 'accel') {
+            if (data.btn !== undefined) {
+              updateButtonUI(Boolean(data.btn));
+            }
+
             if (data.found !== false) {
+
               document.getElementById('adxl-status-text').innerText = 'ADXL345: Live';
               document.getElementById('adxl-badge').className = 'status-badge ws-connected';
 
