@@ -720,6 +720,28 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
     let latestBtnState = null;
     let latestAccelData = null;
 
+    function updateButtonUI(isPressed) {
+      const btnBadge = document.getElementById('btn-badge');
+      const btnText = document.getElementById('btn-status-text');
+      const btnDesc = document.getElementById('btn-desc');
+      const btnDot = document.getElementById('btn-dot');
+      if (!btnBadge || !btnText || !btnDesc) return;
+      if (isPressed) {
+        btnBadge.className = 'status-badge ws-connected';
+        btnText.innerText = 'PRESSED';
+        btnDesc.innerText = 'Button GPIO 1: Pressed';
+        if (btnDot) btnDot.style.backgroundColor = 'var(--success)';
+      } else {
+        btnBadge.className = 'status-badge';
+        btnBadge.style.background = 'rgba(255, 255, 255, 0.08)';
+        btnBadge.style.border = '1px solid rgba(255, 255, 255, 0.15)';
+        btnBadge.style.color = 'var(--text-muted)';
+        btnText.innerText = 'RELEASED';
+        btnDesc.innerText = 'Button GPIO 1: Released';
+        if (btnDot) btnDot.style.backgroundColor = 'var(--text-muted)';
+      }
+    }
+
     function render3D() {
       if (latestBtnState !== null) {
         updateButtonUI(latestBtnState);
@@ -791,26 +813,6 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
         document.getElementById('ws-status-badge').className = 'status-badge ws-connected';
       };
 
-      function updateButtonUI(isPressed) {
-        const btnBadge = document.getElementById('btn-badge');
-        const btnText = document.getElementById('btn-status-text');
-        const btnDesc = document.getElementById('btn-desc');
-        const btnDot = document.getElementById('btn-dot');
-        if (isPressed) {
-          btnBadge.className = 'status-badge ws-connected';
-          btnText.innerText = 'PRESSED';
-          btnDesc.innerText = 'Button GPIO 1: Pressed';
-          if (btnDot) btnDot.style.backgroundColor = 'var(--success)';
-        } else {
-          btnBadge.className = 'status-badge';
-          btnBadge.style.background = 'rgba(255, 255, 255, 0.08)';
-          btnBadge.style.border = '1px solid rgba(255, 255, 255, 0.15)';
-          btnBadge.style.color = 'var(--text-muted)';
-          btnText.innerText = 'RELEASED';
-          btnDesc.innerText = 'Button GPIO 1: Released';
-          if (btnDot) btnDot.style.backgroundColor = 'var(--text-muted)';
-        }
-      }
 
       ws.onmessage = (event) => {
         try {
