@@ -1,6 +1,6 @@
 # ESP32-C3 Captive Portal & Realtime WebSocket Motion Hub Suite
 
-A comprehensive PlatformIO suite for the **ESP32-C3 SuperMini** featuring AP Captive Portals, full-duplex WebSocket streaming, high-precision FreeRTOS hardware timer button debouncing, and a 60 FPS floating 3D plane visualization for the **ADXL345 3-Axis Accelerometer**.
+A comprehensive PioArduino suite for the **ESP32-C3 SuperMini** featuring AP Captive Portals, full-duplex WebSocket streaming, high-precision FreeRTOS hardware timer button debouncing, and a 60 FPS floating 3D plane visualization for the **ADXL345 3-Axis Accelerometer**.
 
 ---
 
@@ -40,6 +40,7 @@ A comprehensive PlatformIO suite for the **ESP32-C3 SuperMini** featuring AP Cap
 ---
 
 ## Quick Start & Build
+(change settings at your needs)
 
 1. Open PlatformIO in VS Code or CLI.
 2. Select desired project folder (e.g. `cp_esp32_ws_adxl345`).
@@ -49,7 +50,15 @@ A comprehensive PlatformIO suite for the **ESP32-C3 SuperMini** featuring AP Cap
    ```
 4. Connect mobile device or PC to Wi-Fi AP:
    - **SSID**: `ESP32-cportal-websocket`
-   - **Passphrase**: `12345678` (passpharse is hardcoded, may be different)
+   - **Passphrase**: `12345678` (passphrase is hardcoded, may be different)
 5. Open browser at `http://192.168.4.1/`.
+
+
+## Notes on adxl345 project
+1. to preserve pretty real-time performances, Serial speed was set to 921600 br, use printf or whatever sparingly to avoid slow down reactivity
+2. real adxl345 refresh rate is 20 per second, smoothing rendering is done by interpolation at UI stage
+
+## USE at your own risk
+code is meant for learning and investigation purposes, don't create issue expecting improvements for personal interests.
 
 
