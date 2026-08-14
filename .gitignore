@@ -1,0 +1,12 @@
+# PlatformIO build output and dependencies (recursive)
+**/.pio/
+**/.piobuild/
+**/.pioenvs/
+
+# VS Code / IDE settings (recursive)
+**/.vscode/
+**/.idea/
+
+# OS temporary files
+.DS_Store
+Thumbs.db
