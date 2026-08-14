@@ -743,14 +743,10 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
     }
 
     function render3D() {
-      if (latestBtnState !== null) {
-        updateButtonUI(latestBtnState);
-        latestBtnState = null;
-      }
-
       if (latestAccelData !== null) {
         const d = latestAccelData;
         latestAccelData = null;
+
 
         if (d.found !== false) {
           document.getElementById('adxl-status-text').innerText = 'ADXL345: Live';
@@ -820,16 +816,16 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
 
           if (data.type === 'accel') {
             if (data.btn !== undefined) {
-              latestBtnState = Boolean(data.btn);
+              updateButtonUI(Boolean(data.btn));
             }
             latestAccelData = data;
           } else if (data.type === 'btn') {
             if (data.state !== undefined) {
-              latestBtnState = Boolean(data.state);
+              updateButtonUI(Boolean(data.state));
             }
           } else if (data.type === 'telemetry') {
             if (data.button !== undefined) {
-              latestBtnState = Boolean(data.button);
+              updateButtonUI(Boolean(data.button));
             }
             if (data.adxl_found !== undefined) {
               const text = data.adxl_found ? 'ADXL345: Ready' : 'ADXL345: Not Found';
@@ -852,6 +848,7 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
           console.error('Failed to parse WS payload:', e);
         }
       };
+
 
 
 
