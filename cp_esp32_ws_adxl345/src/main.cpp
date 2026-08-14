@@ -180,8 +180,6 @@ void zeroADXL345Calibration() {
   offsetX = sumX / samples;
   offsetY = sumY / samples;
   offsetZ = (sumZ / samples) - 1.0f; // Baseline Z = 1.0g
-
-  Serial.printf("ADXL345 Zero Calibrated: Offsets X=%.3f Y=%.3f Z=%.3f\n", offsetX, offsetY, offsetZ);
 }
 
 // 1.0ms High-Resolution Hardware Timer Callback with 2-sample shift register -> 2.0ms debounce
@@ -225,16 +223,14 @@ void setupButtonTimer() {
 void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length) {
   switch (type) {
     case WStype_DISCONNECTED:
-      Serial.printf("[%u] Disconnected!\n", num);
       break;
 
     case WStype_CONNECTED: {
-      IPAddress ip = webSocket.remoteIP(num);
-      Serial.printf("[%u] Connected from %d.%d.%d.%d\n", num, ip[0], ip[1], ip[2], ip[3]);
       String json = getTelemetryJson();
       webSocket.sendTXT(num, json);
       break;
     }
+
 
     case WStype_TEXT: {
       String msg = String((char*)payload).substring(0, length);
