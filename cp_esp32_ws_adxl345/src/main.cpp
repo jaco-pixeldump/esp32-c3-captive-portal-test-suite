@@ -53,7 +53,9 @@ void setLedState(bool on) {
 bool setupADXL345() {
   Serial.printf("[I2C Setup] Initializing Wire bus on SDA = GPIO %d, SCL = GPIO %d (400 kHz)\n", SDA_PIN, SCL_PIN);
   Wire.begin(SDA_PIN, SCL_PIN, 400000);
+  Wire.setTimeOut(10); // 10ms hardware I2C timeout to prevent bus stall
   delay(20);
+
 
   // Initialize Adafruit ADXL345 Unified Sensor (probing 0x53 and 0x1D)
   if (accel.begin(0x53)) {
@@ -353,11 +355,14 @@ void loop() {
   server.handleClient();
   webSocket.loop();
 
-  // Accel broadcast interval ~50ms (20 FPS) - optimal for smooth 60 FPS client UI interpolation
-  if (millis() - lastAccelBroadcast >= 50) {
+  // Accel broadcast interval ~66ms (15 FPS) - RAF batching interpolates smooth 60 FPS visual rendering
+  if (millis() - lastAccelBroadcast >= 66) {
     lastAccelBroadcast = millis();
+    webSocket.loop();
     broadcastAccelData();
+    webSocket.loop();
   }
+
 
   // System Telemetry check every 1000ms
   if (millis() - lastTelemetryBroadcast >= 1000) {

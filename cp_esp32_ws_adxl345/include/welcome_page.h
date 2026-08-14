@@ -717,7 +717,42 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
     let currentPitch = 0, currentRoll = 0;
     let targetPitch = 0, targetRoll = 0;
 
+    let latestBtnState = null;
+    let latestAccelData = null;
+
     function render3D() {
+      if (latestBtnState !== null) {
+        updateButtonUI(latestBtnState);
+        latestBtnState = null;
+      }
+
+      if (latestAccelData !== null) {
+        const d = latestAccelData;
+        latestAccelData = null;
+
+        if (d.found !== false) {
+          document.getElementById('adxl-status-text').innerText = 'ADXL345: Live';
+          document.getElementById('adxl-badge').className = 'status-badge ws-connected';
+
+          targetPitch = d.pitch || 0;
+          targetRoll = d.roll || 0;
+
+          document.getElementById('pitch-val').innerText = (d.pitch || 0).toFixed(1) + '°';
+          document.getElementById('roll-val').innerText = (d.roll || 0).toFixed(1) + '°';
+
+          document.getElementById('ax-val').innerText = (d.ax || 0).toFixed(2) + 'g';
+          document.getElementById('ay-val').innerText = (d.ay || 0).toFixed(2) + 'g';
+          document.getElementById('az-val').innerText = (d.az || 0).toFixed(2) + 'g';
+
+          updateGauge('ax-bar', d.ax || 0);
+          updateGauge('ay-bar', d.ay || 0);
+          updateGauge('az-bar', d.az || 0);
+        } else {
+          document.getElementById('adxl-status-text').innerText = 'ADXL345: Disconnected';
+          document.getElementById('adxl-badge').className = 'status-badge ws-disconnected';
+        }
+      }
+
       // Exponential Moving Average (EMA) for silky 60fps movement
       currentPitch += (targetPitch - currentPitch) * 0.25;
       currentRoll += (targetRoll - currentRoll) * 0.25;
@@ -777,43 +812,23 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
         }
       }
 
-
       ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
 
           if (data.type === 'accel') {
             if (data.btn !== undefined) {
-              updateButtonUI(Boolean(data.btn));
+              latestBtnState = Boolean(data.btn);
             }
-
-            if (data.found !== false) {
-
-              document.getElementById('adxl-status-text').innerText = 'ADXL345: Live';
-              document.getElementById('adxl-badge').className = 'status-badge ws-connected';
-
-              targetPitch = data.pitch || 0;
-              targetRoll = data.roll || 0;
-
-              document.getElementById('pitch-val').innerText = (data.pitch || 0).toFixed(1) + '°';
-              document.getElementById('roll-val').innerText = (data.roll || 0).toFixed(1) + '°';
-
-              document.getElementById('ax-val').innerText = (data.ax || 0).toFixed(2) + 'g';
-              document.getElementById('ay-val').innerText = (data.ay || 0).toFixed(2) + 'g';
-              document.getElementById('az-val').innerText = (data.az || 0).toFixed(2) + 'g';
-
-              updateGauge('ax-bar', data.ax || 0);
-              updateGauge('ay-bar', data.ay || 0);
-              updateGauge('az-bar', data.az || 0);
-            } else {
-              document.getElementById('adxl-status-text').innerText = 'ADXL345: Disconnected';
-              document.getElementById('adxl-badge').className = 'status-badge ws-disconnected';
-            }
+            latestAccelData = data;
           } else if (data.type === 'btn') {
             if (data.state !== undefined) {
-              updateButtonUI(Boolean(data.state));
+              latestBtnState = Boolean(data.state);
             }
           } else if (data.type === 'telemetry') {
+            if (data.button !== undefined) {
+              latestBtnState = Boolean(data.button);
+            }
             if (data.adxl_found !== undefined) {
               const text = data.adxl_found ? 'ADXL345: Ready' : 'ADXL345: Not Found';
               document.getElementById('adxl-status-text').innerText = text;
@@ -825,10 +840,6 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
               toggleEl.checked = Boolean(data.led);
               document.getElementById('led-desc').innerText = data.led ? 'LED ON' : 'LED OFF';
             }
-
-            if (data.button !== undefined) {
-              updateButtonUI(Boolean(data.button));
-            }
           } else if (data.type === 'pong') {
             const rtt = Math.round(performance.now() - pingStartTime);
             document.getElementById('ping-val').innerText = rtt + ' ms';
@@ -839,6 +850,7 @@ const char WELCOME_HTML[] PROGMEM = R"rawliteral(
           console.error('Failed to parse WS payload:', e);
         }
       };
+
 
 
 
